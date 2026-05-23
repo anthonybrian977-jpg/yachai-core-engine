@@ -1,47 +1,65 @@
-# YachAI Core Engine (WhatsApp Sales & Temporal Holds Engine)
+# YachAI Core Engine (Motor de Ventas por WhatsApp y Reservas Temporales)
 
-Welcome to the **YachAI Core Engine** repository. This is a production-ready, highly optimized B2C backend automation engine designed to handle WhatsApp sales pipelines, temporal payment reservations (holds), advisor workstations, and local e-commerce workflows.
+Bienvenido al repositorio **YachAI Core Engine**. Este es un motor de automatización backend B2C en producción, altamente optimizado y diseñado para gestionar embudos de venta por WhatsApp, reservas temporales de pago (holds), estaciones de trabajo para asesores y flujos de e-commerce local.
 
-This repository serves as a code showcase highlighting backend architecture, relational database design (PostgreSQL with RLS & timezone-aware expiration), unit testing, and AI-driven conversational commerce.
+Este repositorio sirve como portafolio de código, destacando la arquitectura backend, el diseño de base de datos relacional (PostgreSQL con RLS y expiración controlada por zona horaria), pruebas unitarias e integración conversacional con Inteligencia Artificial.
 
 ---
 
-## 📂 Repository Structure
+## 📂 Estructura del Repositorio
 
-The core engine is structured logically to separate business areas:
+El motor está estructurado de manera lógica para separar los componentes del sistema:
 
 *   **`database/`**
-    *   [`036_course_vacancy_sales.sql`](file:///c:/Users/PC/Desktop/yachai-core-engine/database/036_course_vacancy_sales.sql): Relational database schema featuring Row Level Security (RLS) policies, indexes, and the atomic temporal reservation RPC (`create_course_seat_hold`).
+    *   [`036_course_vacancy_sales.sql`](file:///c:/Users/PC/Desktop/yachai-core-engine/database/036_course_vacancy_sales.sql): Esquema de base de datos relacional que incluye políticas de seguridad a nivel de fila (RLS), índices, restricciones y la función RPC atómica para reservas temporales (`create_course_seat_hold`).
 *   **`src/`**
-    *   [`course-vacancy-actions.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/course-vacancy-actions.ts): Next.js Server Actions implementing strict input validation, multi-tenant checks, and fallback mechanisms for data query isolation.
-    *   [`course-vacancy-sales-flow.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/course-vacancy-sales-flow.ts): Clean, pure helper functions for lead classification, status normalization, regex-based intent detection, and WhatsApp message formatting.
-    *   [`yashi-playbook.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/yashi-playbook.ts): Context builder and prompts that structure how the LLM chatbot (Yashi) interacts with prospective clients based on the business rules.
+    *   [`course-vacancy-actions.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/course-vacancy-actions.ts): Server Actions de Next.js que implementan validación estricta de datos de entrada, validaciones multi-tenant y mecanismos de fallback para aislamiento de consultas de datos.
+    *   [`course-vacancy-sales-flow.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/course-vacancy-sales-flow.ts): Funciones puras de ayuda para clasificación de leads, normalización de estados, detección de intenciones mediante expresiones regulares y formateo de mensajes de WhatsApp.
+    *   [`yashi-playbook.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/src/yashi-playbook.ts): Constructor de contextos y prompts estructurados que guían las interacciones del chatbot de IA (Yashi) con clientes potenciales según las reglas del negocio.
 *   **`scripts/`**
-    *   [`remaster_yashi_motion.py`](file:///c:/Users/PC/Desktop/yachai-core-engine/scripts/remaster_yashi_motion.py): A Python script that utilizes PIL (Pillow), trigonometry, and subprocess handling (`ffmpeg`) to clean background pixels, ease frame transitions, and remaster animations to high-performance WebP/GIF/MP4 formats.
+    *   [`remaster_yashi_motion.py`](file:///c:/Users/PC/Desktop/yachai-core-engine/scripts/remaster_yashi_motion.py): Script en Python que utiliza PIL (Pillow), trigonometría y manejo de subprocesos (`ffmpeg`) para limpiar píxeles de fondo, suavizar transiciones de fotogramas y remasterizar animaciones a formatos de alto rendimiento como WebP, GIF y MP4.
 *   **`tests/`**
-    *   [`course-vacancy-sales-flow.test.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/tests/course-vacancy-sales-flow.test.ts): Unit tests written with Vitest ensuring 100% logic reliability for intent detection, calculations, and normalizations.
+    *   [`course-vacancy-sales-flow.test.ts`](file:///c:/Users/PC/Desktop/yachai-core-engine/tests/course-vacancy-sales-flow.test.ts): Pruebas unitarias escritas en Vitest que garantizan una fiabilidad del 100% en la detección de intenciones, cálculos y normalizaciones.
 
 ---
 
-## 🛠️ Key Architectural Highlights
+## 🛠️ Aspectos Destacados de la Arquitectura
 
-### 1. Advisor Workstation & Ticket Queues (Estación de Trabajo - Asesores)
-We designed a 3-column dashboard for commercial agents to handle customer interactions:
-*   **Smart Ticket Queuing:** Tickets are automatically categorized by interest and action required:
-    *   *Por Validar:* Customers who already completed payments and uploaded vouchers.
-    *   *Atención Humana:* Technical doubts or users explicitly asking for human assistance.
-    *   *Recuperación / Seguimiento:* Automated cart recovery for clients who started the flow but didn't finish.
-    *   *IA en Vivo / Info:* Live monitoring of the active AI conversations.
-*   **Takeover Mechanism:** Advisors can click a button to stop the AI chatbot and take over the chat manually.
-*   **POS Quick Actions:** Integration of actions like `[Confirmar Pago / Yape / Plin]` and `[Enviar Link de Pago]` directly in the chat panel.
+### 1. Estación de Trabajo del Asesor y Colas de Tickets
+Diseñamos un panel de control de 3 columnas para que los asesores comerciales gestionen las interacciones con los clientes:
+*   **Clasificación Inteligente de Tickets:** Los tickets se categorizan automáticamente según el interés y la acción requerida:
+    *   *Por Validar:* Clientes que ya completaron sus pagos y subieron comprobantes (vouchers).
+    *   *Atención Humana:* Dudas técnicas o usuarios que solicitan hablar explícitamente con un asesor.
+    *   *Recuperación / Seguimiento:* Recuperación automatizada de leads que iniciaron el flujo de compra pero no completaron la transacción.
+    *   *IA en Vivo / Info:* Monitoreo activo de las conversaciones gestionadas en tiempo real por el chatbot.
+*   **Toma de Control (Takeover):** Los asesores pueden interrumpir la IA con un solo botón para pasar al modo de chat manual.
+*   **Acciones Rápidas del POS:** Integración de acciones directas como `[Confirmar Pago / Yape / Plin]` y `[Enviar Link de Pago]` dentro del mismo panel de chat.
 
-### 2. Temporal 10-Minute holds & Expiration (PostgreSQL)
-*   **10-Minute Window:** When a customer requests a reservation/order, the system holds the item/seat for 10 minutes. If no proof of payment is uploaded within that time, the hold expires automatically, and the stock is released.
-*   **Peruvian Timezone Alignment:** All expiration checks are executed at the database level adjusted to Peruvian time (`America/Lima`) to avoid server discrepancies.
+### 2. Reservas Temporales de 10 Minutos y Expiración (PostgreSQL)
+*   **Ventana de Tiempo:** Cuando un cliente solicita un pedido o servicio, el sistema bloquea el stock/vacante durante 10 minutos. Si no se sube un comprobante de pago válido en ese lapso, la reserva expira automáticamente y el stock se libera.
+*   **Alineación de Zona Horaria:** Toda la lógica de expiración se ejecuta a nivel de base de datos ajustada a la hora local peruana (`America/Lima`) para evitar discrepancias con servidores alojados en el extranjero.
 
-### 3. Local E-commerce Context & Chatbot Variations (IA)
-*   **Slang & Size Mapping:** The AI chatbot is tuned to map local Peruvian product variations. For example, if a product has two presentations, it interprets "Grande" as the primary/larger SKU and "Menor" as the secondary SKU, streamlining checkout.
+### 3. Contexto de Comercio Local e Interpretación del Chatbot (IA)
+*   **Mapeo de Jerga y Variaciones:** El chatbot de IA está configurado para entender variaciones coloquiales de productos en el mercado peruano. Por ejemplo, interpreta "Grande" como el SKU principal/mayor y "Menor" como el SKU secundario, agilizando la compra sin menús complejos.
 
-### 4. Pragmatic Billing Integration Strategy (SUNAT)
-*   Instead of coding custom digital signatures, XML construction, and SOAP communication with SUNAT from scratch, the system is designed to call a third-party PSE (Proveedor de Servicios Electrónicos) via a clean REST API.
-*   Advisors can trigger a billing action from their panel, which sends a JSON to the PSE, generates the invoice/boleta in SUNAT, and returns the PDF link for S/. 0.20 per document, reducing risk and time-to-market.
+### 4. Estrategia Pragmática de Integración con la SUNAT
+*   En lugar de escribir firmas digitales complejas, construcción de archivos XML y comunicación SOAP con SUNAT desde cero, el sistema delega la emisión de boletas/facturas a un proveedor autorizado de servicios electrónicos (PSE) mediante una API REST limpia.
+*   El asesor puede emitir comprobantes directamente desde su panel, enviando un JSON ligero al PSE, lo que minimiza riesgos de producción y reduce los tiempos de lanzamiento al mercado.
+
+---
+
+## 🚀 Cómo Ejecutar
+
+### Ejecutar Pruebas Unitarias
+Asegúrate de tener Node.js instalado y ejecuta:
+```bash
+npm install vitest
+npx vitest run tests/course-vacancy-sales-flow.test.ts
+```
+
+### Ejecutar Script de Remasterización en Python
+Asegúrate de tener Python 3 y Pillow instalados:
+```bash
+pip install Pillow
+python scripts/remaster_yashi_motion.py --input <ruta_de_carpeta_o_gif> --output-dir public/images --background transparent
+```
